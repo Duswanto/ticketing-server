@@ -1,0 +1,22 @@
+# Public vhost: reachable only through the outbound tunnel connector.
+server {
+    listen 127.0.0.1:8080;
+    server_name ticketing.example.invalid;
+
+    root /var/www/ticketing/public;
+    index index.php;
+
+    # Admin and tooling paths are private-network only.
+    location ~ ^/(admin|master|settings|adminer) { return 403; }
+    location ~ \.bak { return 403; }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php-fpm/ticketing.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+}

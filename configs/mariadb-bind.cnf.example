@@ -1,0 +1,3 @@
+[mysqld]
+# Database must never listen on a network interface.
+bind-address = 127.0.0.1
